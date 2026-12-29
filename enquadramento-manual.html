@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Enquadramento Manual</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #eef2ee;
+        --surface: #ffffff;
+        --surface-2: #e3eae3;
+        --ink: #15211a;
+        --muted: #5a6c60;
+        --line: #d3ddd4;
+        --accent: #0d7a3e;
+        --accent-strong: #0a6132;
+        --accent-soft: #dff2e4;
+        --warn-bg: #fdf3d7;
+        --warn-ink: #6d5410;
+        --stage-bg: #10160f;
+        --shadow: 0 10px 30px rgba(18, 40, 24, .10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d130e;
+          --surface: #16211a;
+          --surface-2: #1e2c22;
+          --ink: #e9f2ea;
+          --muted: #9db3a3;
+          --line: #2b3d2f;
+          --accent: #2fbf71;
+          --accent-strong: #57d78f;
+          --accent-soft: #173626;
+          --warn-bg: #3a2f10;
+          --warn-ink: #f0d48a;
+          --stage-bg: #050805;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.45;
+      }
+      main {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px 16px 40px;
+      }
+      h1 {
+        font-size: 1.65rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin: 4px 0 6px;
+      }
+      .lead { color: var(--muted); margin: 0 0 20px; font-size: .98rem; }
+      section {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 14px;
+        box-shadow: var(--shadow);
+      }
+      .step-title {
+        display: flex; align-items: center; gap: 10px;
+        font-weight: 800; font-size: 1.02rem; margin: 0 0 12px;
+      }
+      .step-num {
+        flex: 0 0 auto;
+        width: 26px; height: 26px; border-radius: 50%;
+        background: var(--accent); color: #fff;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: .85rem; font-weight: 800;
+      }
+      @media (prefers-color-scheme: dark) { .step-num { color: #0b140d; } }
+      label.field-label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 6px; }
+      .hint { color: var(--muted); font-size: .83rem; margin-top: 6px; }
+      input[type="url"], input[type="text"] {
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 12px;
+        font: inherit; font-size: 1rem;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+      }
+      input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      input.invalid { border-color: #c0392b; }
+      .row { display: flex; gap: 10px; }
+      .row > * { flex: 1; }
+      button {
+        font: inherit; font-weight: 700;
+        min-height: 48px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        border: 1.5px solid var(--line);
+        background: var(--surface-2);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--accent); border-color: var(--accent); color: #fff;
+      }
+      @media (prefers-color-scheme: dark) { button.primary { color: #0b140d; } }
+      button.primary:active { background: var(--accent-strong); }
+      .upload-btn {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 48px; padding: 10px 16px;
+        border-radius: 10px; border: 1.5px dashed var(--accent);
+        background: var(--accent-soft); color: var(--ink);
+        font-weight: 700; cursor: pointer; text-align: center;
+      }
+      .or-divider {
+        display: flex; align-items: center; gap: 10px;
+        color: var(--muted); font-size: .82rem; margin: 14px 0;
+      }
+      .or-divider::before, .or-divider::after {
+        content: ""; flex: 1; height: 1px; background: var(--line);
+      }
+      /* ---------- Stage ---------- */
+      #stageWrap {
+        position: relative;
+        width: 100%;
+        background: var(--stage-bg);
+        border-radius: 10px;
+        overflow: hidden;
+        display: none;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #stageWrap.ready { display: block; }
+      #stageImg, #stageVideo {
+        position: absolute; inset: 0;
+        width: 100%; height: 100%;
+        display: block;
+        pointer-events: none;
+      }
+      #cropBox {
+        position: absolute;
+        border: 2.5px solid #fff;
+        box-shadow: 0 0 0 999vmax rgba(0, 0, 0, .52);
+        cursor: grab;
+        touch-action: none;
+        z-index: 3;
+      }
+      #cropBox:active { cursor: grabbing; }
+      .thirds-v, .thirds-h { position: absolute; background: rgba(255,255,255,.35); pointer-events: none; }
+      .thirds-v { top: 0; bottom: 0; width: 1px; }
+      .thirds-h { left: 0; right: 0; height: 1px; }
+      .corner { position: absolute; width: 22px; height: 22px; border: 4px solid #fff; pointer-events: none; }
+      .corner.tl { top: -3px; left: -3px; border-right: none; border-bottom: none; }
+      .corner.tr { top: -3px; right: -3px; border-left: none; border-bottom: none; }
+      .corner.bl { bottom: -3px; left: -3px; border-right: none; border-top: none; }
+      .corner.br { bottom: -3px; right: -3px; border-left: none; border-top: none; }
+      #stageEmpty {
+        border: 1.5px dashed var(--line);
+        border-radius: 10px;
+        padding: 34px 16px;
+        text-align: center;
+        color: var(--muted);
+        font-size: .92rem;
+      }
+      #stageEmpty.hidden, .hidden { display: none !important; }
+      .video-controls { display: none; align-items: center; gap: 10px; margin-top: 10px; }
+      .video-controls.on { display: flex; }
+      .video-controls button { min-height: 44px; padding: 6px 14px; flex: 0 0 auto; }
+      .video-controls input[type="range"] { flex: 1; min-height: 44px; accent-color: var(--accent); }
+      .video-controls .time { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .82rem; color: var(--muted); min-width: 74px; text-align: right; }
+      .notice {
+        background: var(--warn-bg); color: var(--warn-ink);
+        border-radius: 10px; padding: 12px 14px; font-size: .9rem; margin-top: 12px;
+      }
+      /* ---------- Zoom ---------- */
+      .zoom-controls { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+      .zoom-controls .zoom-lbl { font-weight: 700; font-size: .92rem; flex: 0 0 auto; }
+      .zoom-controls button {
+        flex: 0 0 auto; width: 48px; min-height: 48px; padding: 0;
+        font-size: 1.35rem; line-height: 1; background: var(--surface);
+      }
+      .zoom-controls input[type="range"] { flex: 1; min-width: 0; min-height: 48px; accent-color: var(--accent); }
+      .zoom-controls .zoom-val {
+        flex: 0 0 auto; min-width: 58px; text-align: right;
+        font-weight: 700; font-size: .95rem;
+      }
+      /* ---------- Preview ---------- */
+      .preview-flex { display: flex; gap: 16px; align-items: flex-start; }
+      #previewCanvas {
+        width: 132px; height: 132px; flex: 0 0 auto;
+        border-radius: 8px; background: var(--stage-bg);
+        border: 1px solid var(--line);
+      }
+      .preview-info { flex: 1; min-width: 0; }
+      .preview-info p { margin: 0 0 8px; font-size: .92rem; }
+      .preview-info .lbl { color: var(--muted); font-size: .8rem; display: block; }
+      .preview-info .val { font-weight: 700; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace; }
+      .presets { margin-top: 14px; }
+      .presets .lbl { color: var(--muted); font-size: .8rem; display: block; margin-bottom: 6px; }
+      .preset-row { display: flex; gap: 8px; margin-bottom: 8px; }
+      .preset-row button {
+        flex: 1; min-height: 44px; padding: 6px 4px; font-size: .9rem;
+        background: var(--surface); font-weight: 600;
+      }
+      .preset-row button.active {
+        background: var(--accent); border-color: var(--accent); color: #fff;
+      }
+      @media (prefers-color-scheme: dark) { .preset-row button.active { color: #0b140d; } }
+      /* ---------- Mode toggle ---------- */
+      .seg { display: flex; gap: 8px; }
+      .seg button { flex: 1; min-height: 52px; font-size: 1rem; background: var(--surface); }
+      .seg button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .seg button.active { color: #0b140d; } }
+      .seg button small { display: block; font-weight: 500; font-size: .76rem; opacity: .85; }
+      .grid2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+      @media (min-width: 520px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+      /* ---------- Command ---------- */
+      #commandOut {
+        width: 100%;
+        font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+        font-size: .95rem;
+        background: var(--surface-2);
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+        color: var(--ink);
+        word-break: break-all;
+        min-height: 52px;
+      }
+      #copyBtn { width: 100%; min-height: 58px; font-size: 1.08rem; margin-top: 12px; }
+      #copyBtn.copied { background: var(--accent-strong); border-color: var(--accent-strong); }
+      footer { color: var(--muted); font-size: .82rem; text-align: center; margin-top: 6px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Escolha o enquadramento da figurinha</h1>
+      <p class="lead">Cole o link do vídeo ou envie um vídeo do celular, arraste o quadrado pra parte que você quer, dê zoom com a pinça pra aproximar ou afastar e copie o comando pronto pra mandar pro bot no WhatsApp.</p>
+
+      <!-- Passo 1: vídeo -->
+      <section>
+        <h2 class="step-title"><span class="step-num">1</span> O vídeo</h2>
+        <label class="field-label" for="linkInput">Link do vídeo (YouTube, TikTok ou Instagram)</label>
+        <div class="row">
+          <input type="url" id="linkInput" placeholder="https://youtube.com/shorts/..." autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </div>
+        <p class="hint">Colou o link, a prévia aparece aqui embaixo. O link entra no comando do jeitinho que você colou.</p>
+        <div class="or-divider">ou</div>
+        <label class="upload-btn" for="fileInput">Enviar um vídeo do celular</label>
+        <input type="file" id="fileInput" accept="video/*" class="hidden" />
+        <p class="hint" id="fileName"></p>
+      </section>
+
+      <!-- Passo 2: enquadramento -->
+      <section>
+        <h2 class="step-title"><span class="step-num">2</span> Arraste o quadrado e dê zoom</h2>
+        <div id="stageEmpty">A prévia do vídeo aparece aqui.<br />Cole um link do YouTube ou do TikTok, ou envie um vídeo pra começar.</div>
+        <div id="stageWrap" aria-label="Área para arrastar o quadrado de enquadramento e dar zoom com pinça de dois dedos">
+          <img id="stageImg" alt="Quadro do vídeo para escolher o enquadramento" />
+          <video id="stageVideo" muted loop playsinline preload="auto"></video>
+          <div id="cropBox">
+            <span class="thirds-v" style="left:33.333%"></span>
+            <span class="thirds-v" style="left:66.666%"></span>
+            <span class="thirds-h" style="top:33.333%"></span>
+            <span class="thirds-h" style="top:66.666%"></span>
+            <span class="corner tl"></span><span class="corner tr"></span>
+            <span class="corner bl"></span><span class="corner br"></span>
+          </div>
+        </div>
+        <div class="video-controls" id="videoControls">
+          <button type="button" id="playBtn">▶ Tocar</button>
+          <input type="range" id="seekRange" min="0" max="100" step="0.1" value="0" aria-label="Momento do vídeo" />
+          <span class="time" id="timeLabel">0:00 / 0:00</span>
+        </div>
+        <div class="zoom-controls">
+          <span class="zoom-lbl" id="zoomLbl">Zoom</span>
+          <button type="button" id="zoomOutBtn" aria-label="Afastar (deszoom)">−</button>
+          <input type="range" id="zoomRange" min="0" max="100" step="0.1" value="50" aria-label="Zoom do enquadramento" />
+          <button type="button" id="zoomInBtn" aria-label="Aproximar (zoom)">+</button>
+          <span class="zoom-val mono" id="zoomVal">100%</span>
+        </div>
+        <p class="hint">Pinça com dois dedos no vídeo pra aproximar ou afastar; um dedo arrasta o quadrado. Afastando até o fim, o vídeo inteiro cabe na figurinha, com borda.</p>
+        <div class="notice hidden" id="noPreviewNotice">
+          Desse link não dá pra mostrar a prévia aqui. Se quiser escolher arrastando e dando zoom, envie o vídeo do celular ali em cima. Senão, toque num atalho aqui embaixo (topo, baixo, inteiro, zoom 2x…) que o comando sai com ele.
+        </div>
+
+        <div class="preview-flex" style="margin-top:16px">
+          <canvas id="previewCanvas" width="512" height="512"></canvas>
+          <div class="preview-info">
+            <p><span class="lbl">Prévia da figurinha</span><span class="val">É esse quadrado, sem borda</span></p>
+            <p><span class="lbl">Posição do quadrado</span><span class="val mono" id="posLabel">horizontal 50% · vertical 50%</span></p>
+            <p><span class="lbl">Zoom</span><span class="val mono" id="zoomLabel">1x (normal)</span></p>
+            <p><span class="lbl">Enquadramento no comando</span><span class="val" id="wordLabel">centro (padrão)</span></p>
+          </div>
+        </div>
+
+        <div class="presets">
+          <span class="lbl">Atalhos — tamanho</span>
+          <div class="preset-row" role="group" aria-label="Atalhos de tamanho">
+            <button type="button" data-size="inteiro">Inteiro</button>
+            <button type="button" data-size="normal">Normal</button>
+            <button type="button" data-size="zoom2">Zoom 2x</button>
+          </div>
+          <span class="lbl">Atalhos — vídeo em pé</span>
+          <div class="preset-row" role="group" aria-label="Atalhos para vídeo em pé">
+            <button type="button" data-preset-v="topo">Topo</button>
+            <button type="button" data-preset-v="meio">Meio</button>
+            <button type="button" data-preset-v="baixo">Baixo</button>
+          </div>
+          <span class="lbl">Atalhos — vídeo deitado</span>
+          <div class="preset-row" role="group" aria-label="Atalhos para vídeo deitado">
+            <button type="button" data-preset-h="esquerda">Esquerda</button>
+            <button type="button" data-preset-h="centro">Centro</button>
+            <button type="button" data-preset-h="direita">Direita</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Passo 3: trecho e tipo -->
+      <section>
+        <h2 class="step-title"><span class="step-num">3</span> Trecho e tipo</h2>
+        <div class="grid2">
+          <div>
+            <label class="field-label" for="trechoInput">Trecho (opcional)</label>
+            <input type="text" id="trechoInput" placeholder="Ex.: 0:42 ou 0:42-0:47" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="numeric" />
+            <p class="hint" id="trechoHint">Sem trecho, o bot pega o começo do vídeo.</p>
+          </div>
+          <div>
+            <span class="field-label" id="modeLabel">Tipo da figurinha</span>
+            <div class="seg" role="group" aria-labelledby="modeLabel">
+              <button type="button" id="modeSom" class="active" aria-pressed="true">!som<small>com som</small></button>
+              <button type="button" id="modeFig" aria-pressed="false">!fig<small>sem som</small></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Passo 4: comando -->
+      <section>
+        <h2 class="step-title"><span class="step-num">4</span> Comando pronto</h2>
+        <div id="commandOut" class="mono" aria-live="polite">!som</div>
+        <button type="button" class="primary" id="copyBtn">Copiar comando</button>
+        <p class="hint" id="sendHint">Cola esse comando na conversa com o bot no WhatsApp e envia.</p>
+      </section>
+
+      <footer>Sem enquadramento escolhido, o bot usa o centro do vídeo. Zoom afastado até o fim vira o comando <span class="mono">inteiro</span>.</footer>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var linkInput = document.getElementById("linkInput");
+        var fileInput = document.getElementById("fileInput");
+        var fileName = document.getElementById("fileName");
+        var stageEmpty = document.getElementById("stageEmpty");
+        var stageWrap = document.getElementById("stageWrap");
+        var stageImg = document.getElementById("stageImg");
+        var stageVideo = document.getElementById("stageVideo");
+        var cropBox = document.getElementById("cropBox");
+        var videoControls = document.getElementById("videoControls");
+        var playBtn = document.getElementById("playBtn");
+        var seekRange = document.getElementById("seekRange");
+        var timeLabel = document.getElementById("timeLabel");
+        var noPreviewNotice = document.getElementById("noPreviewNotice");
+        var previewCanvas = document.getElementById("previewCanvas");
+        var pctx = previewCanvas.getContext("2d");
+        var posLabel = document.getElementById("posLabel");
+        var zoomLabel = document.getElementById("zoomLabel");
+        var wordLabel = document.getElementById("wordLabel");
+        var zoomRange = document.getElementById("zoomRange");
+        var zoomVal = document.getElementById("zoomVal");
+        var zoomInBtn = document.getElementById("zoomInBtn");
+        var zoomOutBtn = document.getElementById("zoomOutBtn");
+        var trechoInput = document.getElementById("trechoInput");
+        var trechoHint = document.getElementById("trechoHint");
+        var modeSom = document.getElementById("modeSom");
+        var modeFig = document.getElementById("modeFig");
+        var commandOut = document.getElementById("commandOut");
+        var copyBtn = document.getElementById("copyBtn");
+        var sendHint = document.getElementById("sendHint");
+
+        var state = {
+          media: null,        // 'image' | 'video' | null
+          srcW: 0, srcH: 0,   // natural size of current media
+          posX: 0.5, posY: 0.5, // square position, fraction of the free range per axis
+          zoom: 1,            // 1 = biggest square that fits; >1 closer; <1 farther (bars)
+          fitAll: false,      // "inteiro": whole video inside the square, with border
+          presetV: null,      // explicit vertical word chosen by shortcut (fixed axis / no media)
+          presetH: null,      // explicit horizontal word chosen by shortcut
+          mode: "som",
+          objectUrl: null
+        };
+
+        var ZOOM_MAX = 4;
+        function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+        function freeAxis() {
+          if (!state.media || state.srcW === state.srcH) return null;
+          return state.srcW > state.srcH ? "x" : "y";
+        }
+        // Farthest out: square side = longest side, whole video fits ("inteiro").
+        // Without media the aspect is unknown, so allow down to 25% and clamp on load.
+        function minZoom() {
+          if (!state.media) return 0.25;
+          return Math.min(state.srcW, state.srcH) / Math.max(state.srcW, state.srcH);
+        }
+        function clampZoom(z) { return Math.min(ZOOM_MAX, Math.max(minZoom(), z)); }
+        function isInteiro() {
+          // Square media: normal size already shows everything, not "inteiro"
+          // unless the user explicitly picked it.
+          return state.fitAll || (state.media && minZoom() < 0.999 && state.zoom <= minZoom() + 0.001);
+        }
+        function zoomPct() { return Math.round(state.zoom * 20) * 5; } // nearest 5%
+        function side() { return Math.min(state.srcW, state.srcH) / state.zoom; }
+        function offsetX() { return state.posX * (state.srcW - side()); }
+        function offsetY() { return state.posY * (state.srcH - side()); }
+        function setPosFromOffset(ox, oy) {
+          var s = side(), rx = state.srcW - s, ry = state.srcH - s;
+          state.posX = rx === 0 ? 0.5 : clamp01(ox / rx);
+          state.posY = ry === 0 ? 0.5 : clamp01(oy / ry);
+        }
+        // anchor: {srcX, srcY, fracX, fracY} keeps that source point at the same
+        // fraction inside the square; without it the square's center stays put.
+        function setZoom(z, anchor) {
+          z = clampZoom(z);
+          if (Math.abs(z - 1) < 0.02) z = 1; // detent at normal
+          if (state.media) {
+            var oldSide = side();
+            var cx = anchor ? anchor.srcX : offsetX() + oldSide / 2;
+            var cy = anchor ? anchor.srcY : offsetY() + oldSide / 2;
+            var fx = anchor ? anchor.fracX : 0.5;
+            var fy = anchor ? anchor.fracY : 0.5;
+            state.zoom = z;
+            var s = side();
+            setPosFromOffset(cx - fx * s, cy - fy * s);
+          } else {
+            state.zoom = z;
+          }
+          state.fitAll = !!(state.media && minZoom() < 0.999 && state.zoom <= minZoom() + 0.001);
+          if (state.fitAll) { state.posX = 0.5; state.posY = 0.5; }
+          // Zoomed commands carry exact percentages; shortcut words no longer apply.
+          if (zoomPct() !== 100) { state.presetV = null; state.presetH = null; }
+        }
+        function setInteiro() {
+          state.fitAll = true;
+          state.posX = 0.5; state.posY = 0.5;
+          if (state.media) state.zoom = minZoom();
+        }
+        // After media (re)loads: honor a pending "inteiro", clamp zoom to the aspect.
+        function applyZoomToMedia() {
+          if (state.fitAll) { state.zoom = minZoom(); state.posX = 0.5; state.posY = 0.5; }
+          else setZoom(state.zoom);
+        }
+
+        function wordFromPos(p, axis) {
+          if (p < 1 / 3) return axis === "y" ? "topo" : "esquerda";
+          if (p > 2 / 3) return axis === "y" ? "baixo" : "direita";
+          return "";
+        }
+
+        function effectiveWords() {
+          var fa = freeAxis();
+          var v = "", h = "";
+          if (fa === "y") v = wordFromPos(state.posY, "y");
+          else if (state.presetV && state.presetV !== "meio") v = state.presetV;
+          if (fa === "x") h = wordFromPos(state.posX, "x");
+          else if (state.presetH && state.presetH !== "centro") h = state.presetH;
+          return { v: v, h: h };
+        }
+
+        /* ---------- Stage layout ---------- */
+        function layoutStage() {
+          if (!state.media) return;
+          stageWrap.style.aspectRatio = state.srcW + " / " + state.srcH;
+          var s = side();
+          var wPct = (s / state.srcW) * 100;
+          var hPct = (s / state.srcH) * 100;
+          cropBox.style.width = wPct + "%";
+          cropBox.style.height = hPct + "%";
+          cropBox.style.left = (state.posX * (100 - wPct)) + "%";
+          cropBox.style.top = (state.posY * (100 - hPct)) + "%";
+        }
+
+        function drawPreview() {
+          if (!state.media) {
+            pctx.clearRect(0, 0, 512, 512);
+            return;
+          }
+          var src = state.media === "image" ? stageImg : stageVideo;
+          var s = side(), ox = offsetX(), oy = offsetY();
+          // Zoomed out, the square extends past the frame: black bars fill the rest.
+          pctx.fillStyle = "#000";
+          pctx.fillRect(0, 0, 512, 512);
+          var ix0 = Math.max(0, ox), iy0 = Math.max(0, oy);
+          var ix1 = Math.min(state.srcW, ox + s), iy1 = Math.min(state.srcH, oy + s);
+          if (ix1 <= ix0 || iy1 <= iy0) return;
+          try {
+            pctx.drawImage(src, ix0, iy0, ix1 - ix0, iy1 - iy0,
+              ((ix0 - ox) / s) * 512, ((iy0 - oy) / s) * 512,
+              ((ix1 - ix0) / s) * 512, ((iy1 - iy0) / s) * 512);
+          } catch (e) { /* frame not ready yet */ }
+        }
+
+        function fmtZoomX() {
+          var x = zoomPct() / 100;
+          var txt = (Math.round(x * 100) / 100).toString().replace(".", ",");
+          return txt + "x";
+        }
+        // Slider is logarithmic so pinch-like steps feel even across the range.
+        function zoomToSlider(z) {
+          var mn = minZoom();
+          return 100 * Math.log(z / mn) / Math.log(ZOOM_MAX / mn);
+        }
+        function sliderToZoom(v) {
+          var mn = minZoom();
+          return mn * Math.pow(ZOOM_MAX / mn, v / 100);
+        }
+
+        function refresh() {
+          layoutStage();
+          drawPreview();
+          var px = Math.round(state.posX * 100);
+          var py = Math.round(state.posY * 100);
+          posLabel.textContent = "horizontal " + px + "% · vertical " + py + "%";
+          if (isInteiro()) {
+            zoomVal.textContent = "inteiro";
+            zoomLabel.textContent = "inteiro (vídeo todo, com borda)";
+          } else {
+            zoomVal.textContent = zoomPct() + "%";
+            zoomLabel.textContent = fmtZoomX() + (zoomPct() === 100 ? " (normal)"
+              : zoomPct() > 100 ? " (aproximado)" : " (afastado, com borda)");
+          }
+          zoomRange.value = zoomToSlider(clampZoom(state.zoom));
+          zoomRange.setAttribute("aria-valuetext", isInteiro() ? "inteiro, vídeo todo" : zoomPct() + "%");
+          var tokens = framingTokens();
+          wordLabel.textContent = tokens.length ? tokens.join(" ") : "centro (padrão)";
+          updatePresetButtons();
+          updateCommand();
+        }
+
+        /* ---------- Command ---------- */
+        var trechoRe = /^\d{1,3}:\d{2}(:\d{2})?(\s*-\s*\d{1,3}:\d{2}(:\d{2})?)?$/;
+        function validTrecho() {
+          var t = trechoInput.value.trim();
+          return t !== "" && trechoRe.test(t) ? t.replace(/\s+/g, "") : null;
+        }
+        function currentLink() { return linkInput.value.trim(); }
+
+        // Framing tokens for the command. Zoom rides as "zoomNNN%" after the
+        // position percentages: side = min(W,H)/(NNN/100), and each position %
+        // is the square's place in its free range on that axis (same meaning
+        // as today at 100%). Fully zoomed out is the existing "inteiro".
+        function framingTokens() {
+          if (isInteiro()) return ["inteiro"];
+          var px = Math.round(state.posX * 100);
+          var py = Math.round(state.posY * 100);
+          if (zoomPct() !== 100) return [px + "%", py + "%", "zoom" + zoomPct() + "%"];
+          var exactPos = (px === 0 || px === 50 || px === 100) && (py === 0 || py === 50 || py === 100);
+          if (state.media && !exactPos) {
+            // Arrastado pra uma posição entre os atalhos: manda a porcentagem
+            // exata, na ordem da tela (horizontal, depois vertical).
+            return [px + "%", py + "%"];
+          }
+          var w = effectiveWords(), out = [];
+          if (w.v) out.push(w.v);
+          if (w.h) out.push(w.h);
+          return out;
+        }
+
+        function buildCommand() {
+          var parts = ["!" + state.mode];
+          var t = validTrecho();
+          if (t) parts.push(t);
+          parts = parts.concat(framingTokens());
+          var link = currentLink();
+          if (link) parts.push(link);
+          return parts.join(" ");
+        }
+
+        function updateCommand() {
+          commandOut.textContent = buildCommand();
+          var t = trechoInput.value.trim();
+          if (t !== "" && !validTrecho()) {
+            trechoInput.classList.add("invalid");
+            trechoHint.textContent = "Formato estranho — usa tipo 0:42 ou 0:42-0:47. Assim ele não entra no comando.";
+          } else {
+            trechoInput.classList.remove("invalid");
+            trechoHint.textContent = t === "" ? "Sem trecho, o bot pega o começo do vídeo." : "Trecho entra no comando.";
+          }
+          if (!currentLink() && state.media === "video") {
+            sendHint.textContent = "Você enviou o vídeo por aqui: manda esse comando no WhatsApp respondendo ao vídeo na conversa com o bot.";
+          } else if (!currentLink() && !state.media) {
+            sendHint.textContent = "Sem link, manda esse comando no WhatsApp respondendo ao vídeo na conversa com o bot.";
+          } else {
+            sendHint.textContent = "Cola esse comando na conversa com o bot no WhatsApp e envia.";
+          }
+        }
+
+        /* ---------- Media loading ---------- */
+        function showStage(kind) {
+          stageEmpty.classList.add("hidden");
+          stageWrap.classList.add("ready");
+          stageImg.style.display = kind === "image" ? "block" : "none";
+          stageVideo.style.display = kind === "video" ? "block" : "none";
+          videoControls.classList.toggle("on", kind === "video");
+        }
+
+        function setImageSource(url, isFallback) {
+          var img = new Image();
+          img.onload = function () {
+            state.media = "image";
+            state.srcW = img.naturalWidth;
+            state.srcH = img.naturalHeight;
+            applyZoomToMedia();
+            stageImg.src = url;
+            noPreviewNotice.classList.add("hidden");
+            showStage("image");
+            refresh();
+          };
+          img.onerror = function () {
+            if (!isFallback) {
+              // try the smaller YouTube thumbnail once
+              var m = url.match(/\/vi\/([^/]+)\//);
+              if (m) { setImageSource("https://img.youtube.com/vi/" + m[1] + "/mqdefault.jpg", true); return; }
+            }
+            noPreviewNotice.classList.remove("hidden");
+          };
+          img.src = url;
+        }
+
+        function youtubeId(url) {
+          var m = url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+          return m ? m[1] : null;
+        }
+
+        var tiktokSeq = 0;
+        function loadTikTokPreview(url) {
+          // Public TikTok oEmbed, straight from the browser — no server, no cost.
+          // If it returns no thumbnail (or fails), the notice stays as the fallback.
+          var seq = ++tiktokSeq;
+          noPreviewNotice.classList.add("hidden");
+          fetch("https://www.tiktok.com/oembed?url=" + encodeURIComponent(url))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+              if (seq !== tiktokSeq) return; // link changed while fetching
+              if (data && data.thumbnail_url) {
+                setImageSource(data.thumbnail_url, true);
+              } else {
+                noPreviewNotice.classList.remove("hidden");
+              }
+            })
+            .catch(function () {
+              if (seq !== tiktokSeq) return;
+              noPreviewNotice.classList.remove("hidden");
+            });
+        }
+
+        function loadFromLink() {
+          var url = currentLink();
+          if (!url) { updateCommand(); return; }
+          var id = youtubeId(url);
+          if (id) {
+            tiktokSeq++; // cancel any pending TikTok lookup
+            setImageSource("https://img.youtube.com/vi/" + id + "/hqdefault.jpg", false);
+          } else if (/tiktok\.com/i.test(url)) {
+            loadTikTokPreview(url);
+          } else {
+            tiktokSeq++;
+            noPreviewNotice.classList.remove("hidden");
+          }
+          updateCommand();
+        }
+
+        var linkTimer = null;
+        linkInput.addEventListener("input", function () {
+          clearTimeout(linkTimer);
+          linkTimer = setTimeout(loadFromLink, 450);
+          updateCommand();
+        });
+        linkInput.addEventListener("paste", function () {
+          setTimeout(loadFromLink, 60);
+        });
+
+        fileInput.addEventListener("change", function () {
+          var f = fileInput.files && fileInput.files[0];
+          if (!f) return;
+          fileName.textContent = "Vídeo: " + f.name;
+          if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+          state.objectUrl = URL.createObjectURL(f);
+          stageVideo.src = state.objectUrl;
+          stageVideo.addEventListener("loadedmetadata", function onMeta() {
+            stageVideo.removeEventListener("loadedmetadata", onMeta);
+            state.media = "video";
+            state.srcW = stageVideo.videoWidth;
+            state.srcH = stageVideo.videoHeight;
+            applyZoomToMedia();
+            noPreviewNotice.classList.add("hidden");
+            showStage("video");
+            // capture a frame a hair in, so the preview isn't black
+            try { stageVideo.currentTime = Math.min(0.15, (stageVideo.duration || 1) / 2); } catch (e) {}
+            refresh();
+          });
+        });
+
+        /* ---------- Video controls ---------- */
+        function fmtTime(sec) {
+          if (!isFinite(sec)) sec = 0;
+          sec = Math.max(0, Math.floor(sec));
+          var m = Math.floor(sec / 60), s = sec % 60;
+          return m + ":" + (s < 10 ? "0" : "") + s;
+        }
+        playBtn.addEventListener("click", function () {
+          if (stageVideo.paused) { stageVideo.play(); playBtn.textContent = "⏸ Pausar"; }
+          else { stageVideo.pause(); playBtn.textContent = "▶ Tocar"; }
+        });
+        seekRange.addEventListener("input", function () {
+          if (stageVideo.duration) stageVideo.currentTime = (seekRange.value / 100) * stageVideo.duration;
+        });
+        stageVideo.addEventListener("timeupdate", function () {
+          if (stageVideo.duration) seekRange.value = (stageVideo.currentTime / stageVideo.duration) * 100;
+          timeLabel.textContent = fmtTime(stageVideo.currentTime) + " / " + fmtTime(stageVideo.duration);
+        });
+        stageVideo.addEventListener("seeked", drawPreview);
+        (function loop() {
+          if (state.media === "video" && !stageVideo.paused) drawPreview();
+          requestAnimationFrame(loop);
+        })();
+
+        /* ---------- Dragging + pinch zoom ---------- */
+        var pointers = new Map();
+        var drag = null, pinch = null;
+        function stagePoint(clientX, clientY) {
+          var r = stageWrap.getBoundingClientRect();
+          return { x: clientX - r.left, y: clientY - r.top, w: r.width, h: r.height };
+        }
+        function startDrag(clientX, clientY) {
+          var p = stagePoint(clientX, clientY);
+          var s = side();
+          var boxW = (s / state.srcW) * p.w, boxH = (s / state.srcH) * p.h;
+          drag = {
+            dx: p.x - state.posX * (p.w - boxW),
+            dy: p.y - state.posY * (p.h - boxH)
+          };
+        }
+        function startPinch() {
+          var pts = Array.from(pointers.values());
+          var mid = stagePoint((pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2);
+          var srcX = (mid.x / mid.w) * state.srcW;
+          var srcY = (mid.y / mid.h) * state.srcH;
+          var s = side();
+          pinch = {
+            dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1,
+            zoom: state.zoom,
+            fracX: (srcX - offsetX()) / s,
+            fracY: (srcY - offsetY()) / s
+          };
+          drag = null;
+        }
+        stageWrap.addEventListener("pointerdown", function (e) {
+          if (!state.media) return;
+          e.preventDefault();
+          try { stageWrap.setPointerCapture(e.pointerId); } catch (err) {}
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pointers.size === 1) startDrag(e.clientX, e.clientY);
+          else if (pointers.size === 2) startPinch();
+        });
+        stageWrap.addEventListener("pointermove", function (e) {
+          if (!pointers.has(e.pointerId)) return;
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pointers.size >= 2 && pinch) {
+            var pts = Array.from(pointers.values());
+            var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+            var mid = stagePoint((pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2);
+            // The source point under the fingers' midpoint stays at the same
+            // fraction inside the square: pinch zooms, moving both fingers pans.
+            setZoom(pinch.zoom * (dist / pinch.dist), {
+              srcX: (mid.x / mid.w) * state.srcW,
+              srcY: (mid.y / mid.h) * state.srcH,
+              fracX: pinch.fracX, fracY: pinch.fracY
+            });
+            refresh();
+          } else if (pointers.size === 1 && drag) {
+            if (isInteiro()) return; // whole video showing; nothing to move
+            var p = stagePoint(e.clientX, e.clientY);
+            var s = side();
+            var boxW = (s / state.srcW) * p.w, boxH = (s / state.srcH) * p.h;
+            var rangeX = p.w - boxW, rangeY = p.h - boxH;
+            // Ranges go negative when zoomed out (square bigger than frame);
+            // the same formula still moves the square with the finger.
+            if (rangeX !== 0) { state.posX = clamp01((p.x - drag.dx) / rangeX); state.presetH = null; }
+            if (rangeY !== 0) { state.posY = clamp01((p.y - drag.dy) / rangeY); state.presetV = null; }
+            refresh();
+          }
+        });
+        function endPointer(e) {
+          if (!pointers.delete(e.pointerId)) return;
+          pinch = null;
+          if (pointers.size === 1) {
+            var rest = Array.from(pointers.values())[0];
+            startDrag(rest.x, rest.y); // keep dragging without a jump
+          } else {
+            drag = null;
+          }
+        }
+        stageWrap.addEventListener("pointerup", endPointer);
+        stageWrap.addEventListener("pointercancel", endPointer);
+        // Trackpad pinch / Ctrl+wheel zooms toward the cursor; plain wheel scrolls.
+        stageWrap.addEventListener("wheel", function (e) {
+          if (!state.media || !(e.ctrlKey || e.metaKey)) return;
+          e.preventDefault();
+          var p = stagePoint(e.clientX, e.clientY);
+          var srcX = (p.x / p.w) * state.srcW, srcY = (p.y / p.h) * state.srcH;
+          var s = side();
+          setZoom(state.zoom * Math.exp(-e.deltaY * 0.0015), {
+            srcX: srcX, srcY: srcY,
+            fracX: (srcX - offsetX()) / s, fracY: (srcY - offsetY()) / s
+          });
+          refresh();
+        }, { passive: false });
+
+        /* ---------- Zoom controls ---------- */
+        zoomRange.addEventListener("input", function () {
+          setZoom(sliderToZoom(parseFloat(zoomRange.value)));
+          refresh();
+        });
+        zoomInBtn.addEventListener("click", function () {
+          if (state.fitAll && !state.media) { state.fitAll = false; setZoom(1); }
+          else setZoom(state.zoom * 1.25);
+          refresh();
+        });
+        zoomOutBtn.addEventListener("click", function () { setZoom(state.zoom / 1.25); refresh(); });
+
+        /* ---------- Shortcuts ---------- */
+        function updatePresetButtons() {
+          var inteiro = isInteiro();
+          // Position thirds describe the square whenever its place is known:
+          // media loaded, or a zoom chosen (command then carries percentages).
+          var posKnown = !!state.media || zoomPct() !== 100;
+          document.querySelectorAll("[data-preset-v]").forEach(function (b) {
+            var word = b.getAttribute("data-preset-v");
+            var active = !inteiro && (posKnown
+              ? wordFromPos(state.posY, "y") === word || (word === "meio" && wordFromPos(state.posY, "y") === "")
+              : state.presetV === word || (!state.presetV && word === "meio"));
+            b.classList.toggle("active", !!active);
+          });
+          document.querySelectorAll("[data-preset-h]").forEach(function (b) {
+            var word = b.getAttribute("data-preset-h");
+            var active = !inteiro && (posKnown
+              ? wordFromPos(state.posX, "x") === word || (word === "centro" && wordFromPos(state.posX, "x") === "")
+              : state.presetH === word || (!state.presetH && word === "centro"));
+            b.classList.toggle("active", !!active);
+          });
+          document.querySelectorAll("[data-size]").forEach(function (b) {
+            var kind = b.getAttribute("data-size");
+            var active = kind === "inteiro" ? inteiro
+              : kind === "normal" ? !inteiro && zoomPct() === 100
+              : !inteiro && zoomPct() === 200;
+            b.classList.toggle("active", !!active);
+          });
+        }
+        // Picking a position leaves "inteiro" (back to normal size) so it counts.
+        function leaveInteiro() {
+          if (!isInteiro()) return;
+          state.fitAll = false;
+          if (state.media) state.zoom = 1;
+        }
+        document.querySelectorAll("[data-preset-v]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var word = b.getAttribute("data-preset-v");
+            leaveInteiro();
+            state.posY = word === "topo" ? 0 : word === "baixo" ? 1 : 0.5;
+            // Word only needed when the axis can't move at normal zoom and no
+            // percentages will be sent; otherwise the position speaks for itself.
+            state.presetV = (!state.media || freeAxis() !== "y") && zoomPct() === 100 ? word : null;
+            refresh();
+          });
+        });
+        document.querySelectorAll("[data-preset-h]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var word = b.getAttribute("data-preset-h");
+            leaveInteiro();
+            state.posX = word === "esquerda" ? 0 : word === "direita" ? 1 : 0.5;
+            state.presetH = (!state.media || freeAxis() !== "x") && zoomPct() === 100 ? word : null;
+            refresh();
+          });
+        });
+        document.querySelectorAll("[data-size]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var kind = b.getAttribute("data-size");
+            if (kind === "inteiro") setInteiro();
+            else if (kind === "normal") { state.fitAll = false; setZoom(1); }
+            else { state.fitAll = false; setZoom(2); }
+            refresh();
+          });
+        });
+
+        /* ---------- Mode + trecho ---------- */
+        function setMode(m) {
+          state.mode = m;
+          modeSom.classList.toggle("active", m === "som");
+          modeFig.classList.toggle("active", m === "fig");
+          modeSom.setAttribute("aria-pressed", m === "som" ? "true" : "false");
+          modeFig.setAttribute("aria-pressed", m === "fig" ? "true" : "false");
+          updateCommand();
+        }
+        modeSom.addEventListener("click", function () { setMode("som"); });
+        modeFig.addEventListener("click", function () { setMode("fig"); });
+        trechoInput.addEventListener("input", updateCommand);
+
+        /* ---------- Copy ---------- */
+        copyBtn.addEventListener("click", function () {
+          var text = buildCommand();
+          function done() {
+            copyBtn.textContent = "Copiado! Agora cola no WhatsApp";
+            copyBtn.classList.add("copied");
+            setTimeout(function () {
+              copyBtn.textContent = "Copiar comando";
+              copyBtn.classList.remove("copied");
+            }, 2400);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+          } else {
+            fallbackCopy(text, done);
+          }
+        });
+        function fallbackCopy(text, done) {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+          done();
+        }
+
+        refresh();
+      })();
+    </script>
+  </body>
+</html>
